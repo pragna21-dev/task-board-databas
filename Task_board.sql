@@ -1,0 +1,109 @@
+-- A team uses the Task Board.
+--  A user can be a member of many projects, and a project has many members.
+--  A project has many tasks. A task belongs to one project and can be assigned to one user. 
+--  A task can have many tags, such as bug, feature or urgent.
+--  Users can comment on tasks.
+-- create database task_board;
+use task_board;
+-- CREATE TABLE users (
+-- id INT PRIMARY KEY AUTO_INCREMENT,
+-- name varchar(75)NOT NULL,
+-- email varchar(75) UNIQUE);
+
+-- CREATE TABLE projects (
+-- id INT PRIMARY KEY AUTO_INCREMENT,
+-- title VARCHAR(100) NOT NULL,
+-- description TEXT);
+
+-- CREATE TABLE project_members (
+--     id INT PRIMARY KEY AUTO_INCREMENT,
+--     project_id INT NOT NULL,
+--     user_id INT NOT NULL,
+--     UNIQUE (project_id, user_id),
+--     FOREIGN KEY (project_id) REFERENCES projects(id),
+--     FOREIGN KEY (user_id) REFERENCES users(id)
+-- );
+
+-- CREATE TABLE tags (
+-- id INT PRIMARY KEY auto_increment,
+-- name varchar(75) not null unique);
+--   
+--   create table tasks (
+-- id int primary key auto_increment,
+-- title varchar(100) not null,
+--  assigned_to int,
+--   project_id int NOT NULL,
+--   tag_id int not null,
+--   foreign key(project_id) references projects(id),
+--   foreign key(assigned_to) references users(id)
+--  );
+-- CREATE TABLE task_tags (
+--     task_id INT NOT NULL,
+--     tag_id INT NOT NULL,
+--     PRIMARY KEY (task_id, tag_id),
+--     FOREIGN KEY (task_id) REFERENCES tasks(id),
+--     FOREIGN KEY (tag_id)  REFERENCES tags(id)
+-- );
+--   create table comments(
+-- 	id int primary key auto_increment,
+-- 	comment_text text not null,
+-- 	user_id INT not null,
+--     task_id int not null,
+-- 	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     foreign key (user_id) references users(id),
+--     foreign key (task_id) references tasks(id)
+--   );
+-- INSERT INTO users (name, email)
+-- VALUES
+-- ('Pragna', 'pragna@gmail.com'),
+-- ('Rahul', 'rahul@gmail.com'),
+-- ('Jiya', 'jiya@gmail.com');
+
+-- INSERT INTO projects (title, description)
+-- VALUES
+-- ('Task Board', 'Task management application'),
+-- ('Ecommerce', 'Online shopping application');
+
+-- INSERT INTO tags (name)
+-- VALUES('bug'),('feature'),('urgent'),('design');
+
+-- INSERT INTO task_tags (task_id, tag_id)
+-- VALUES(1, 2),(1, 4),(2, 1),(2, 3),
+-- (3, 2),(4, 2),(4, 3),(5, 4),
+-- (6, 2),(7, 1),(7, 3),(8, 2);
+-- INSERT INTO project_members (project_id, user_id)
+-- VALUES(1, 1),(1, 2),(1, 3);
+-- INSERT INTO tasks (title,assigned_to,project_id) values
+-- ('create login page',1,1),
+-- ('Add user profile',2,1),
+-- ('fix cart issue',1,1),
+-- ('Create dashboard',3,1),
+-- ('Add product list',2,1),
+-- ('Add user profile',3,1),
+-- ('fix Login issue',1,1),
+-- ('Create dynamic form',2,1)
+-- INSERT INTO comments
+-- (comment_text,user_id,task_id)
+-- VALUES
+-- ('Login page looks good',2,1),
+-- ('Please check mobile responsiveness',1,1),
+-- ('I found the validation issue',1,2),
+-- ('cart design is pending',2,3),
+-- ('Homepage design approved',1,4);
+
+-- tasks with their tags, 
+		-- select t.id,t.title,tg.name from tasks t 
+		-- left join task_tags tt on t.id=tt.task_id
+		--  left join tags tg on tt.tag_id= tg.id
+ --  comments on one task with the commenter's name
+ -- select c.comment_text,u.name,t.title,c.task_id from comments c inner join users u on c.user_id=u.id inner join tasks t on t.id=c.task_id
+--  members of a project
+		-- select u.name,p.id,p.title from project_members pm inner join projects p on pm.project_id=p.id
+		-- inner join users u on pm.user_id=u.id	
+-- number of tasks per tag
+-- select tt.tag_id, tg.name AS tag_name,count(tt.tag_id) from task_tags tt inner join tags tg on tt.tag_id = tg.id group by tt.tag_id order by tt.tag_id
+-- tasks with no comments
+		-- select t.title,t.id from tasks t left join comments c on t.id= c.task_id where c.id IS NULL
+		-- select t.id,t.title from tasks t where not exists(select * from comments c where c.task_id=t.id)
+
+  

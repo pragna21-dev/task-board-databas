@@ -1,0 +1,152 @@
+/*	QUERY SET 1*/
+-- 1.	Show the name and email of every developer. (3 rows)
+-- select name,email from users where role='developer'
+-- 2.Show every task that is not done, with its estimated hours, biggest first. (12 rows)
+-- select title,status,estimated_hours from tasks where status !='done'  order by estimated_hours desc
+-- 3.Show high-priority tasks that are still in todo, with their due date. (2 rows) 
+-- select title,due_date,status,priority from tasks where priority='high' and status='todo'
+-- 4.Show tasks that have no due date. (2 rows) 
+-- select * from tasks where isnull(due_date) 
+-- 5.Show the 5 most recently created tasks. (5 rows)
+-- select * from tasks  order by created_at desc limit 5
+/*	Extra practice:-------------------------------------------
+ */
+ -- A.rojects with no client
+ -- select * from projects where isnull(client)
+ -- B.tasks whose title contains the word "page",
+-- select title from tasks where locate('page',title)  > 0
+-- select title from tasks where title like'%page%'
+ -- C.very different role in the users table.
+-- select distinct role from users
+/*	QUERY SET 2*/
+-- 6. Show every task with the name of its project. (18 rows)
+-- select t.title,t.id,p.id,p.name from tasks t inner join  projects p on t.project_id = p.id
+
+-- 7.Show tasks that are in progress, with the name of the person working on them. (4 rows) 
+-- select u.name,u.id,t.title from tasks t inner join users u on t.assigned_to=u.id where t.status = 'in_progress'
+
+-- 8.Show all tasks of Shop Website with the assigned person's name, including tasks nobody is assigned to. (7 rows)
+-- select t.title,u.name from tasks t left join users u on t.assigned_to=u.id where t.project_id=1
+
+-- 9.Find the user who has no tasks at all. (1 row) 
+-- select u.name,t.title from users u left join tasks t on u.id=t.assigned_to  where t.assigned_to is NULL
+
+-- 10.Find the project that has no tasks yet. (1 row)
+-- select p.id,p.name from projects p left join tasks t on p.id=t.project_id where t.project_id is Null
+/*Extra practice: */
+-- A .Every School App task with the project name and the person's name, in one query using all three tables (6 rows) 
+-- select p.name,t.title, u.name from tasks t inner join users u on t.assigned_to=u.id inner join projects p on t.project_id=p.id where p.name like 'School App'
+-- B.Every user with the titles of their tasks using RIGHT JOIN, including the user with no tasks (17 rows) 
+-- select t.title,u.name ,t.assigned_to from tasks t right join users u on t.assigned_to = u.id 
+-- C.Every possible pair of project and user, using CROSS JOIN (28 rows)
+-- select p.name,u.name from projects p cross join users u 
+-- D.Pairs of different users who have the same role, using a SELF JOIN, each pair shown once (4 rows) 
+		/*SELECT u.name AS user1,m.name AS user2,u.role FROM users u
+		INNER JOIN users m  ON u.role = m.role  AND u.id < m.id;*/
+    -- E.One list of all user names and all client names, using UNION (10 rows)
+--   select name from users  UNION select client from projects where client is not null
+-- F.Every user's role, plus testers' roles again, using UNION ALL. Compare it with UNION (9 rows)
+-- select role from users union all select role from users where role='tester'
+-- 11.How many tasks are there in each status? (3 rows)
+-- select status,count(*) from tasks group by status
+-- 12.How many tasks does each project have? Include the project with zero tasks. (4 rows)
+		-- select p.name,(select count(*) from tasks t where t.project_id =p.id) as total_task from projects p
+		-- select p.id, p.name,count(t.project_id) from projects p left join tasks t on t.project_id=p.id group by p.id
+-- 13. For each person, the total estimated hours of their unfinished tasks, highest first. (5 rows)
+		--  select u.name,(select sum(estimated_hours) from tasks t where t.assigned_to =u.id AND t.status Not like 'done' group by t.assigned_to) as estimated_hours from users u having estimated_hours is not null  order by estimated_hours desc
+		--  select u.name, sum(t.estimated_hours)as estimated_hours from users u left join tasks t on u.id = t.assigned_to AND t.status  Not like 'done' group by u.id  having estimated_hours IS NOT NULL order by estimated_hours desc
+-- 14.Which people have 3 or more tasks? (3 rows)
+	-- 	select u.name,(select count(*)  from tasks t where u.id=t.assigned_to) as count_task from users u having count_task >=3
+-- 15.For each project, show the number of done tasks and the total number of tasks side by side. (3 rows)
+-- select p.name,(select count(t.id) from tasks t where t.project_id=p.id)as total_task from projects p  having total_task !=0
+ -- select p.name,(select count(*) from tasks t where t.project_id=p.id) as total_task,(select count(*) from tasks t where status='done' and t.project_id=p.id ) as done_task from projects p  having total_task!=0
+-- Extra practice:
+-- A.Number of users in each role, biggest group first (4 rows)
+-- select count(*) as biggest,role from users group by role order by biggest desc
+-- B.Number of tasks for each project and status together, using GROUP BY on two columns (8 rows)
+-- select  t.project_id,t.status,count(t.id) AS total_tasks from tasks t group by t.project_id,t.status
+-- C.Each person with all their task titles in one line, using GROUP_CONCAT (6 rows)
+-- select u.name,(select group_concat(t.title) from tasks t  where u.id=t.assigned_to group by t.assigned_to)as assign_task from users u having assign_task is not null
+-- D.Tasks that will take longer than the average task, using a subquery (8 rows)
+-- select t.title,t.estimated_hours from tasks t where t.estimated_hours>(select avg(t1.estimated_hours) from tasks t1) 
+-- E.People who have at least one high-priority task that is not done, using EXISTS (3 rows)
+--  select * from users u where exists(select * from tasks t where priority ='high' and status !='done' and t.assigned_to=u.id )
+-- F.Unfinished tasks counted by priority, written with a CTE (WITH open_tasks AS ...) (3 rows)
+-- 		with open_tasks AS (
+-- 		select priority,count(*) from tasks t where status !='done' group by priority 
+-- 		)
+-- 		select * from open_tasks
+-- G.Create a view open_tasks with every task that is not done, then select from it like a normal table (12 rows)
+	-- create or replace view open_task AS
+-- 		select * from tasks t where status not like 'done';
+--     select * from open_task;
+/*Query set 4 */
+-- 16.Add yourself as a new user with the role developer.
+-- insert into users values (8,'pragna patel','pragna@gmail.com','developer','2026-02-22')
+-- 17.Assign the task "Write user guide" to yourself and set its status to in_progress.
+
+--  update tasks set assigned_to=8,status='in_progress' where id=6
+-- 18.Mark every in-progress task of School App as done. (1 row changed)
+-- update tasks set status='done' where project_id =2 and status='in_progress'
+--  select * from tasks
+-- 19.Try to add a task with project_id 99, and a user with an email that already exists. Write down each error and which constraint stopped it.
+-- insert into tasks values(19,99,8,'new task','in_progress','low',12,'2026-03-10','2026-02-10');
+	-- 1)Constraint: FOREIGN KEY 
+	-- project ID 99 does not exist in the projects table, MySQL will return a Foreign Key Constraint error
+		-- insert into users values(9,'ABC','pragna@gmail.com','tester','2026-01-20')
+		-- User with an existing email → UNIQUE constraint (Error 1062).
+-- 20.Delete the task "Fix login bug" safely: SELECT first, then DELETE. Then try to delete the Shop Website project and explain why the database refuses.
+			--  select * from tasks where title='Fix login bug'
+			-- delete from tasks where id=11
+			-- SELECT * FROM tasks WHERE title = 'Fix login bug';
+		--  select * from tasks where project_id =(select id from projects where name='Shop Website')
+		-- delete from projects where id=1
+		-- Error code:1451 foreign key constraints fails 
+		-- parent record cannot be deleted directly when child records reference it.project has so many tasks exist
+/*Extra practice:*/
+-- Add 3 new tasks to the HR Portal project in one INSERT statement
+-- 1.insert into tasks values
+-- (19,2,1,'Design Home Page','in_progress','high',12,'2027-02-12','2026-12-07'),
+-- (20,1,8,'Design DB','todo','low',2,'2027-02-21','2026-12-07'),
+-- (21,3,4,'add payment module','in_progress','high',5,'2027-02-05','2026-12-07');
+-- 2.Create a table archived_tasks with the same columns as tasks, 
+		-- and copy every done task into it with INSERT INTO ... SELECT
+	-- create table archived_tasks like tasks
+	-- insert into archived_tasks select * from tasks where status ='done'
+	-- select * from archived_tasks
+-- 3.Add 2 hours to every high-priority task that is still in todo (2 rows changed)
+	-- update tasks set estimated_hours=estimated_hours+2 where priority='high' and status='todo'
+-- 4.Add a completed_at column to tasks with ALTER TABLE, and fill it for the done tasks
+	-- alter table tasks add column completed_at Date
+	-- update tasks set completed_at='2026-01-15' where status='done'
+-- 5.Start a transaction, delete all tasks of the HR Portal, check they are gone, then ROLLBACK and check they are back
+		-- start transaction;
+		-- delete from tasks t where project_id = (select id from projects where name ='HR Portal')
+		-- rollback;
+		-- select * from tasks where project_id = (select id from projects where name ='HR Portal')
+-- 6.In practice_lab, create a table with CHECK (estimated_hours > 0) and try to insert 0. Write down the error
+			-- use practice_lab;
+			-- create table practise_task (
+			-- id INT primary key,
+			-- title varchar(100),
+			-- estimated_hours int check(estimated_hours>0));
+			 -- use practice_lab;
+			 -- insert into practise_task values(1,'testing home page',0)
+			 -- Error code:3819 check constraint violated
+-- 7.Create a user report_user that can only SELECT from fresher_db, log in as that user and try an UPDATE
+		-- use fresher_db;
+		-- CREATE USER 'report_user'@'localhost'
+		-- IDENTIFIED BY 'Report123';
+       --  GRANT select on fresher_db.* to 'report_user'@'localhost'
+      --  show grants for 'report_user'@'localhost'
+-- 8.Create a view and a simple stored procedure that returns all tasks of a given project
+-- use fresher_db;
+			-- create or replace view All_task as select * from tasks;
+			-- select * from All_task
+-- DELIMITER //
+-- create  PROCEDURE  getTaskByProject(IN p_id INT)
+-- BEGIN
+-- SELECT * FROM tasks t where project_id=p_id;
+-- END;//
+-- DELIMITER ;
+-- call getTaskByProject(3)
